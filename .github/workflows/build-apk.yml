@@ -19,9 +19,10 @@ jobs:
           distribution: 'temurin'
 
       - name: Setup Gradle 8.7
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+          cache-disabled: true
 
       - name: Generate Persistent Signing Keystore (for Release APK)
         run: |
@@ -33,7 +34,7 @@ jobs:
           fi
 
       - name: Build Release & Debug APK
-        run: gradle assembleRelease assembleDebug --no-daemon --stacktrace
+        run: gradle assembleRelease assembleDebug --no-daemon --refresh-dependencies --stacktrace
 
       - name: Rename Final APK
         run: |
