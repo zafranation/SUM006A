@@ -14,24 +14,33 @@ import java.util.Calendar
 import java.util.TimeZone
 
 object ReminderNotifier {
-    const val CHANNEL_GPS_FOREGROUND = "jnt_gps_foreground_v2"
+    private const val OLD_CHANNEL_ID = "jnt_gps_foreground_v2"
+    const val CHANNEL_SYNC_JFS = "jnt_jfs_sync_v3"
     const val CHANNEL_REMINDER_WA = "jnt_wa_style_reminder_v2"
-    const val NOTIF_ID_GPS = 1001
+    const val NOTIF_ID_SYNC = 1001
     const val NOTIF_ID_REMINDER = 2002
 
     fun ensureChannels(ctx: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        val gpsCh = NotificationChannel(
-            CHANNEL_GPS_FOREGROUND,
-            "Layanan Sinkronisasi Operasional",
-            NotificationManager.IMPORTANCE_LOW
+        // Hapus channel lama agar nama channel lama tidak tersisa di Pengaturan HP
+        try {
+            nm.deleteNotificationChannel(OLD_CHANNEL_ID)
+        } catch (_: Exception) {}
+
+        val syncCh = NotificationChannel(
+            CHANNEL_SYNC_JFS,
+            "Sinkronisasi Data JFS",
+            NotificationManager.IMPORTANCE_MIN
         ).apply {
-            description = "Menjaga layanan notifikasi paket & sinkronisasi operasional kurir tetap aktif."
+            description = "Menjaga sinkronisasi data paket, setoran & pengingat JFS tetap aktif."
             setShowBadge(false)
+            enableLights(false)
+            enableVibration(false)
+            setSound(null, null)
         }
-        nm.createNotificationChannel(gpsCh)
+        nm.createNotificationChannel(syncCh)
 
         val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
         val audioAttr = AudioAttributes.Builder()
@@ -41,10 +50,10 @@ object ReminderNotifier {
 
         val remCh = NotificationChannel(
             CHANNEL_REMINDER_WA,
-            "Pengingat Paket & Setoran Kurir (WA-Style)",
+            "Pengingat Paket & Setoran JFS",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Peringatan paket tanpa status/menggantung, bermasalah & total wajib setor ke Admin."
+            description = "Pengingat paket belum TTD, paket bermasalah & total wajib setor ke Admin."
             enableVibration(true)
             vibrationPattern = longArrayOf(0L, 260L, 140L, 260L)
             setSound(soundUri, audioAttr)
@@ -61,7 +70,7 @@ object ReminderNotifier {
 
         val alertHash = reminderObj.optString("alertHash", "")
         val alertLevel = reminderObj.optString("alertLevel", "INFO")
-        val title = reminderObj.optString("title", "Pengingat Operasional Kurir")
+        val title = reminderObj.optString("title", "Pengingat Paket & Setoran JFS")
         val shortText = reminderObj.optString("shortText", "")
         val bigText = reminderObj.optString("bigText", shortText)
 

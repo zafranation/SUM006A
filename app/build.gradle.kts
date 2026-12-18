@@ -12,8 +12,8 @@ android {
         minSdk = 26
         targetSdk = 34
         // PENTING: Naikkan versionCode & versionName setiap kali merilis pembaruan OTA!
-        versionCode = 3
-        versionName = "2.0.1"
+        versionCode = 5
+        versionName = "2.0.3"
 
         buildConfigField("String", "DEFAULT_VPS_URL", "\"http://139.190.108.37\"")
         buildConfigField("String", "DEFAULT_OUTLET_CODE", "\"SUM006A\"")

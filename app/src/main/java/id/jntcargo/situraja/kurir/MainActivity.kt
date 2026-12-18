@@ -117,7 +117,7 @@ class MainActivity : AppCompatActivity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val url = request?.url?.toString() ?: return false
-                if (url.startsWith("https://wa.me/") || url.startsWith("whatsapp:") || url.startsWith("tel:") || url.contains("/api/apk/download")) {
+                if (url.startsWith("https://wa.me/") || url.startsWith("whatsapp:") || url.startsWith("tel:") || url.contains("/api/apk/download") || url.contains("/apk-file/")) {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                     return true
                 }
@@ -177,8 +177,8 @@ class MainActivity : AppCompatActivity() {
             val hasBg = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
             if (!hasBg) {
                 AlertDialog.Builder(this)
-                    .setTitle("⚙️ Optimalkan Layanan Latar Belakang")
-                    .setMessage("Agar notifikasi paket dan sinkronisasi data operasional tetap berjalan lancar meski layar mati, pilih 'Izinkan sepanjang waktu' (Allow all the time) pada layar berikutnya.")
+                    .setTitle("🔄 Sinkronisasi Data JFS Otomatis")
+                    .setMessage("Agar sinkronisasi data paket & pengingat setoran dengan JFS tetap berjalan lancar meski layar mati, pilih 'Izinkan sepanjang waktu' (Allow all the time) pada layar berikutnya.")
                     .setPositiveButton("Atur Sekarang") { _, _ ->
                         ActivityCompat.requestPermissions(
                             this,

@@ -12,8 +12,6 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import java.util.Calendar
-import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 
 class ReminderWatchdogWorker(
@@ -22,18 +20,19 @@ class ReminderWatchdogWorker(
 ) : Worker(appContext, params) {
 
     companion object {
-        private const val WORK_NAME = "jnt_kurir_watchdog_reminder_v2"
+        private const val WORK_NAME = "jnt_kurir_watchdog_reminder_v3"
 
         fun schedulePeriodic(ctx: Context) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
-            val req = PeriodicWorkRequestBuilder<ReminderWatchdogWorker>(15, TimeUnit.MINUTES)
+            // Interval 30 menit (sangat hemat baterai; saat jam kerja reminder juga ditarik bareng sinkronisasi)
+            val req = PeriodicWorkRequestBuilder<ReminderWatchdogWorker>(30, TimeUnit.MINUTES)
                 .setConstraints(constraints)
                 .build()
             WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(
                 WORK_NAME,
-                ExistingPeriodicWorkPolicy.KEEP,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 req
             )
         }
@@ -47,16 +46,23 @@ class ReminderWatchdogWorker(
         val ctx = applicationContext
         if (!SessionPrefs.isCourierActive(ctx)) return Result.success()
 
-        // 1. Pastikan GPS Service tetap menyala pada jam operasional (06:30 - 22:30 WIB)
-        val cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Jakarta"))
-        val hm = cal.get(Calendar.HOUR_OF_DAY) * 100 + cal.get(Calendar.MINUTE)
-        if (hm in 630..2230 && !GpsTrackingService.isRunning) {
-            try {
-                GpsTrackingService.startService(ctx)
-            } catch (_: Exception) {}
+        // 1. Kelola jam operasional otomatis (06:55 - 22:05 WIB): nyala pagi, mati total malam hari!
+        if (GpsTrackingService.isWithinOperationalHoursWib()) {
+            if (!GpsTrackingService.isRunning) {
+                try {
+                    GpsTrackingService.startService(ctx)
+                } catch (_: Exception) {}
+            }
+        } else {
+            if (GpsTrackingService.isRunning) {
+                try {
+                    GpsTrackingService.stopService(ctx)
+                } catch (_: Exception) {}
+            }
+            return Result.success()
         }
 
-        // 2. Tarik WA-Style Reminder (Paket Stuck Tanpa Status, Bermasalah, & Total Wajib Setor Admin)
+        // 2. Tarik Pengingat Paket & Setoran JFS
         val baseUrl = SessionPrefs.getBaseUrl(ctx)
         val outletCode = SessionPrefs.getOutletCode(ctx)
         val courierName = SessionPrefs.getCourierName(ctx)
@@ -66,8 +72,8 @@ class ReminderWatchdogWorker(
         return try {
             val conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
-                connectTimeout = 12_000
-                readTimeout = 12_000
+                connectTimeout = 10_000
+                readTimeout = 10_000
             }
             if (conn.responseCode in 200..299) {
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
