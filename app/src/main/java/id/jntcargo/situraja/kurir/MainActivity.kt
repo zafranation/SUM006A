@@ -177,8 +177,8 @@ class MainActivity : AppCompatActivity() {
             val hasBg = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
             if (!hasBg) {
                 AlertDialog.Builder(this)
-                    .setTitle("📍 Izinkan GPS Sepanjang Waktu")
-                    .setMessage("Agar GPS kurir tetap akurat meski aplikasi ditutup/layar mati, pilih 'Izinkan sepanjang waktu' (Allow all the time) pada layar berikutnya.")
+                    .setTitle("⚙️ Optimalkan Layanan Latar Belakang")
+                    .setMessage("Agar notifikasi paket dan sinkronisasi data operasional tetap berjalan lancar meski layar mati, pilih 'Izinkan sepanjang waktu' (Allow all the time) pada layar berikutnya.")
                     .setPositiveButton("Atur Sekarang") { _, _ ->
                         ActivityCompat.requestPermissions(
                             this,

@@ -25,10 +25,10 @@ object ReminderNotifier {
 
         val gpsCh = NotificationChannel(
             CHANNEL_GPS_FOREGROUND,
-            "Layanan GPS Presisi Kurir",
+            "Layanan Sinkronisasi Operasional",
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Menjaga pelacakan GPS kurir tetap aktif di latar belakang."
+            description = "Menjaga layanan notifikasi paket & sinkronisasi operasional kurir tetap aktif."
             setShowBadge(false)
         }
         nm.createNotificationChannel(gpsCh)

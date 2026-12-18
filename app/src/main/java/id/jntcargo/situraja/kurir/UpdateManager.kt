@@ -46,7 +46,7 @@ object UpdateManager {
                 val remoteCode = json.optInt("versionCode", 0)
                 val remoteName = json.optString("versionName", "1.0.0")
                 val mandatory = json.optBoolean("mandatory", false)
-                val changelog = json.optString("changelog", "Pembaruan fitur & akurasi GPS kurir.")
+                val changelog = json.optString("changelog", "Pembaruan fitur, performa & notifikasi operasional kurir.")
                 val downloadUrl = json.optString("downloadUrl", "")
                 val sizeMb = json.optDouble("fileSizeMb", 0.0)
 
@@ -80,7 +80,7 @@ object UpdateManager {
                 append("Pembaruan:\n$changelog\n\n")
             }
             if (mandatory) {
-                append("⚠️ Pembaruan ini WAJIB dipasang agar fitur kurir & GPS berjalan optimal.")
+                append("⚠️ Pembaruan ini WAJIB dipasang agar aplikasi & notifikasi pengantaran berjalan optimal.")
             }
         }
 

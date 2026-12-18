@@ -36,7 +36,7 @@ class GpsTrackingService : Service() {
     private lateinit var locationCallback: LocationCallback
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private var lastSentMs: Long = 0L
-    private var lastAccuracyText: String = "Mencari satelit..."
+    private var lastAccuracyText: String = "Sinkronisasi aktif"
 
     companion object {
         @Volatile
@@ -77,7 +77,7 @@ class GpsTrackingService : Service() {
             return START_NOT_STICKY
         }
 
-        val notif = buildForegroundNotification("GPS Satelit Aktif • ${SessionPrefs.getCourierName(this)}")
+        val notif = buildForegroundNotification("Layanan operasional & pengingat aktif • ${SessionPrefs.getCourierName(this)}")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(
                 ReminderNotifier.NOTIF_ID_GPS,
@@ -97,7 +97,7 @@ class GpsTrackingService : Service() {
         val pi = PendingIntent.getActivity(this, 101, openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         return NotificationCompat.Builder(this, ReminderNotifier.CHANNEL_GPS_FOREGROUND)
             .setSmallIcon(R.drawable.ic_stat_jnt)
-            .setContentTitle("J&T Cargo Kurir — GPS & Pengingat Aktif")
+            .setContentTitle("J&T Cargo Kurir — Sinkronisasi Aktif")
             .setContentText(contentText)
             .setOngoing(true)
             .setSilent(true)
