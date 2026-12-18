@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.JntKurir" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#00A651</item>
+        <item name="colorPrimaryVariant">#007A3D</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:statusBarColor">#023325</item>
+    </style>
+</resources>
