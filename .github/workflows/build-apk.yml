@@ -1,4 +1,4 @@
-name: Build J&T Situraja Kurir APK (V2.0)
+name: Build J&T Situraja Kurir APK (V2.0.1)
 
 on:
   push:
@@ -38,11 +38,11 @@ jobs:
       - name: Rename Final APK
         run: |
           mkdir -p dist_apk
-          cp app/build/outputs/apk/release/app-release.apk dist_apk/JNT_Situraja_Kurir_v2.0.0_RELEASE.apk
-          cp app/build/outputs/apk/debug/app-debug.apk dist_apk/JNT_Situraja_Kurir_v2.0.0_DEBUG.apk
+          cp app/build/outputs/apk/release/app-release.apk dist_apk/JNT_Situraja_Kurir_v2.0.1_RELEASE.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist_apk/JNT_Situraja_Kurir_v2.0.1_DEBUG.apk
 
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: JNT_Situraja_Kurir_APK_v2.0.0
+          name: JNT_Situraja_Kurir_APK_v2.0.1
           path: dist_apk/*.apk
